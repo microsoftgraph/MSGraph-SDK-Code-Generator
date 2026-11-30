@@ -241,7 +241,7 @@ jobs:
 
   - pwsh: '$(scriptsDirectory)/create-pull-request.ps1'
     ${{ if eq(parameters.cloud, 'Prod') }}:
-      condition: eq('${{ parameters.skipOpenAPIPRGeneration }}', false)
+      condition: and(succeeded(), eq('${{ parameters.skipOpenAPIPRGeneration }}', false), eq(variables.publishChanges, true))
     ${{ else }}:
       condition: and(succeeded(), eq('${{ parameters.skipOpenAPIPRGeneration }}', false), eq(variables.publishChanges, true), eq(variables.publicationHasChanges, true))
     displayName: 'Create Pull Request for the generated OpenAPI files for msgraph-metadata'
@@ -250,7 +250,8 @@ jobs:
       GeneratePullRequest: true
       GhAppId: $(microsoft-graph-devx-bot-appid)
       GhAppKey: $(microsoft-graph-devx-bot-privatekey)
-      OverrideSkipCI: false
+      # OpenAPI PRs have their own enable/skip controls, independent of the SDK manual-run override.
+      OverrideSkipCI: true
       RepoName: 'microsoftgraph/msgraph-metadata'
       ScriptsDirectory: $(scriptsDirectory)
       # Prod retains its existing title; Fairfax is labelled to distinguish its discovery PR.

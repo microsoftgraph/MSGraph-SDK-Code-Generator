@@ -89,9 +89,15 @@ The output C# code files will go in to the `output` directory.
 
 Fairfax cleaned CSDL is published under `clean_v10_fairfax_metadata`; OpenAPI descriptions are published under `openapi/fairfax/v1.0` with the service URL `https://graph.microsoft.us/v1.0`. Its pipeline artifacts are `clean_v10_fairfax_metadata` and `clean_v10_fairfax_openapi` (plus one OpenAPI artifact per profile). The OpenAPI stage consumes the current run's cleaned CSDL artifact even when publication is disabled. No Fairfax SDK generation stages are included.
 
-The existing `skipMetadataCaptureAndClean`, `skipOpenApiCaptureAndClean`, `publishChanges`, and `skipOpenAPIPRGeneration` controls also apply to Fairfax. Skipping metadata capture requires previously published Fairfax cleaned CSDL in the metadata repository. Cleaned CSDL is pushed to metadata master; OpenAPI publication uses a separate `publish-open-api-files/<build-id>/Fairfax/v1.0` discovery PR branch. As with Prod, manual runs skip discovery PR creation. `publishChanges: false` produces artifacts without publishing Fairfax changes or creating its PR.
+The existing `skipMetadataCaptureAndClean`, `skipOpenApiCaptureAndClean`, `publishChanges`, and `skipOpenAPIPRGeneration` controls also apply to Fairfax. Skipping metadata capture requires previously published Fairfax cleaned CSDL in the metadata repository. Cleaned CSDL is pushed to metadata master; OpenAPI publication uses a separate `publish-open-api-files/<build-id>/Fairfax/v1.0` discovery PR branch. `publishChanges: false` produces artifacts without publishing Fairfax changes or creating its PR.
+
+`skipOpenAPIPRGeneration` defaults to `false`, enabling OpenAPI discovery PRs into `microsoftgraph/msgraph-metadata` for both manual and scheduled runs, independently of the SDK `overrideSkipCI` parameter. Set it to `true` to disable OpenAPI PR publication.
+
+For a manual run that raises only OpenAPI PRs, leave `skipOpenAPIPRGeneration: false` and `overrideSkipCI: false` (both defaults). Keep OpenAPI generation enabled (`skipOpenApiCaptureAndClean: false`) and publication enabled (`publishChanges: true`). SDK PRs remain disabled for that manual run, although SDK generation stages may still run and push branches unless excluded using **Stages to run**. Generation and publication must succeed with changes to publish; Fairfax explicitly skips its PR when there are no changes. To also publish SDK PRs on a manual run, set `overrideSkipCI: true`. SDK behavior on scheduled runs is unchanged.
 
 Run the focused generation and publication regression checks with `pwsh -File test/scripts/FairfaxPipeline.Tests.ps1`. Hidi is mocked for these checks; publication uses temporary local Git repositories.
+
+Run the manual-run PR gate regression checks with `pwsh -File test/scripts/OpenApiPullRequest.Tests.ps1`.
 
 ## Use Typewriter to test your beta metadata
 
